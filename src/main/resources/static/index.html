@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Iron Lady AI Assistant</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        #chat {
+            width: 100%;
+            max-width: 500px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            display: flex;
+            flex-direction: column;
+            height: 700px;
+            overflow: hidden;
+            animation: slideUp 0.5s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            text-align: center;
+            border-radius: 20px 20px 0 0;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            margin-bottom: 5px;
+        }
+
+        .header p {
+            font-size: 12px;
+            opacity: 0.9;
+            letter-spacing: 0.3px;
+        }
+
+        #messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            background: #f8f9fa;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        #messages::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        #messages::-webkit-scrollbar-track {
+            background: #e9ecef;
+            border-radius: 10px;
+        }
+
+        #messages::-webkit-scrollbar-thumb {
+            background: #667eea;
+            border-radius: 10px;
+        }
+
+        .msg {
+            display: flex;
+            animation: fadeIn 0.3s ease-out;
+            word-wrap: break-word;
+            max-width: 90%;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .msg.user {
+            justify-content: flex-end;
+        }
+
+        .msg.user div {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px 16px;
+            border-radius: 18px 18px 4px 18px;
+            font-size: 14px;
+            line-height: 1.4;
+            box-shadow: 0 2px 8px rgba(102, 126, 234, 0.2);
+        }
+
+        .msg.bot {
+            justify-content: flex-start;
+        }
+
+        .msg.bot div {
+            background: white;
+            color: #333;
+            padding: 12px 16px;
+            border-radius: 18px 18px 18px 4px;
+            font-size: 14px;
+            line-height: 1.4;
+            border: 1px solid #e9ecef;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        .input-container {
+            display: flex;
+            gap: 10px;
+            padding: 16px 20px;
+            background: white;
+            border-top: 1px solid #e9ecef;
+            align-items: center;
+        }
+
+        #input {
+            flex: 1;
+            border: 2px solid #e9ecef;
+            border-radius: 25px;
+            padding: 12px 18px;
+            font-size: 14px;
+            font-family: inherit;
+            transition: all 0.3s ease;
+            outline: none;
+        }
+
+        #input:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+            background: #f8f9ff;
+        }
+
+        #input::placeholder {
+            color: #999;
+        }
+
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 25px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+            letter-spacing: 0.5px;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        @media (max-width: 600px) {
+            #chat {
+                height: 80vh;
+                max-width: 100%;
+                border-radius: 15px;
+            }
+
+            .header h1 {
+                font-size: 24px;
+            }
+
+            #messages {
+                padding: 15px;
+            }
+
+            .msg {
+                max-width: 95%;
+            }
+        }
+
+        .keywords-container {
+            padding: 12px 20px;
+            background: #f8f9fa;
+            border-top: 1px solid #e9ecef;
+            border-bottom: 1px solid #e9ecef;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+            min-height: 50px;
+        }
+
+        .keywords-label {
+            font-size: 12px;
+            color: #666;
+            font-weight: 600;
+            text-transform: uppercase;
+            margin-right: 8px;
+            letter-spacing: 0.5px;
+        }
+
+        .keyword-btn {
+            background: white;
+            border: 1px solid #667eea;
+            color: #667eea;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+            white-space: nowrap;
+        }
+
+        .keyword-btn:hover {
+            background: #667eea;
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+        }
+
+        .keyword-btn:active {
+            transform: translateY(0);
+        }
+    </style>
+</head>
+<body>
+
+<div id="chat">
+    <div class="header">
+        <h1>🚀 Iron Lady AI</h1>
+        <p>Your Personal Learning Assistant</p>
+    </div>
+
+    <div id="messages"></div>
+
+    <div class="keywords-container" id="keywords-container">
+        <span class="keywords-label">Try:</span>
+        <button class="keyword-btn" onclick="handleKeyword('programs')">📚 Programs</button>
+        <button class="keyword-btn" onclick="handleKeyword('pricing')">💰 Pricing</button>
+        <button class="keyword-btn" onclick="handleKeyword('support')">🆘 Support</button>
+        <button class="keyword-btn" onclick="handleKeyword('testimonials')">⭐ Testimonials</button>
+        <button class="keyword-btn" onclick="handleKeyword('enrollment')">📝 Enrollment</button>
+    </div>
+
+    <div class="input-container">
+        <input id="input" placeholder="Ask me about programs, pricing, or support..." />
+        <button onclick="send()">Send</button>
+    </div>
+</div>
+
+<script>
+let userId = 1;
+let conversationContext = "main"; // Tracks where we are in the conversation
+
+// Keyword configurations for different contexts
+const keywordSets = {
+    main: [
+        { icon: "📚", label: "Programs", action: "programs" },
+        { icon: "💰", label: "Pricing", action: "pricing" },
+        { icon: "🆘", label: "Support", action: "support" },
+        { icon: "⭐", label: "Testimonials", action: "testimonials" },
+        { icon: "📝", label: "Enrollment", action: "enrollment" }
+    ],
+    
+    programLevel: [
+        { icon: "🟢", label: "Beginner", action: "Beginner" },
+        { icon: "🟡", label: "Intermediate", action: "Intermediate" },
+        { icon: "🔴", label: "Advanced", action: "Advanced" },
+        { icon: "↩️", label: "Back", action: "back" }
+    ],
+    
+    pricingDetails: [
+        { icon: "💳", label: "EMI Options", action: "Tell me about EMI options" },
+        { icon: "🎓", label: "Student Discount", action: "Do you offer student discounts?" },
+        { icon: "📊", label: "Compare Plans", action: "Can you compare the program prices?" },
+        { icon: "↩️", label: "Back", action: "back" }
+    ],
+    
+    enrollmentSure: [
+        { icon: "🟢", label: "Beginner Program", action: "I want to enroll in Beginner Program" },
+        { icon: "🟡", label: "Intermediate Program", action: "I want to enroll in Intermediate Program" },
+        { icon: "🔴", label: "Advanced Program", action: "I want to enroll in Advanced Program" },
+        { icon: "↩️", label: "Back", action: "back" }
+    ],
+    
+    supportType: [
+        { icon: "🔐", label: "Login Issues", action: "I forgot my password" },
+        { icon: "💬", label: "General Support", action: "I have a general question" },
+        { icon: "📚", label: "Course Help", action: "I need help with the course" },
+        { icon: "↩️", label: "Back", action: "back" }
+    ]
+};
+
+// Message mappings for different keyword actions
+const messageMap = {
+    programs: "What programs do you offer?",
+    pricing: "How much does it cost?",
+    support: "I need help",
+    testimonials: "Show me testimonials",
+    enrollment: "How do I enroll?",
+    back: "Back to main menu"
+};
+
+function updateKeywords(context, label = "Select:") {
+    const container = document.getElementById("keywords-container");
+    const keywords = keywordSets[context] || keywordSets.main;
+    
+    let html = `<span class="keywords-label">${label}</span>`;
+    
+    keywords.forEach(keyword => {
+        html += `<button class="keyword-btn" onclick="handleKeyword('${keyword.action}')">${keyword.icon} ${keyword.label}</button>`;
+    });
+    
+    container.innerHTML = html;
+    conversationContext = context;
+}
+
+function handleKeyword(action) {
+    // Handle back button
+    if (action === "back") {
+        conversationContext = "main";
+        updateKeywords("main", "Try:");
+        return;
+    }
+    
+    // Get the message to send
+    let message = messageMap[action] || action;
+    
+    // Update context based on action
+    if (action === "programs") {
+        conversationContext = "programLevel";
+    } else if (action === "pricing") {
+        conversationContext = "pricingDetails";
+    } else if (action === "enrollment") {
+        conversationContext = "enrollmentSure";
+    } else if (action === "support") {
+        conversationContext = "supportType";
+    } else if (["Beginner", "Intermediate", "Advanced"].includes(message)) {
+        updateKeywords("main", "Try:");
+    }
+    
+    // Send the message
+    sendMessage(message);
+}
+
+async function sendMessage(text) {
+    if (!text) return;
+
+    addMessage("user", text);
+
+    try {
+        const response = await fetch("/api/chat/test", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                userId: userId,
+                message: text
+            })
+        });
+
+        const reply = await response.text();
+        addMessage("bot", reply);
+        
+        // Update keywords based on conversation context
+        if (conversationContext === "programLevel") {
+            updateKeywords("programLevel", "Select your level:");
+        } else if (conversationContext === "pricingDetails") {
+            updateKeywords("pricingDetails", "Questions about pricing:");
+        } else if (conversationContext === "enrollmentSure") {
+            updateKeywords("enrollmentSure", "Choose your program:");
+        } else if (conversationContext === "supportType") {
+            updateKeywords("supportType", "Type of support:");
+        } else {
+            updateKeywords("main", "Try:");
+        }
+
+    } catch (error) {
+        addMessage("bot", "❌ Server error. Please try again.");
+        console.error(error);
+    }
+}
+
+async function send() {
+    let input = document.getElementById("input");
+    let text = input.value.trim();
+
+    if (!text) return;
+
+    input.value = "";
+    input.focus();
+    
+    // Reset context when user types freely
+    conversationContext = "main";
+    updateKeywords("main", "Try:");
+    
+    await sendMessage(text);
+}
+
+function addMessage(type, text) {
+    const div = document.createElement("div");
+    div.className = "msg " + type;
+    
+    const bubble = document.createElement("div");
+    bubble.innerText = text;
+    div.appendChild(bubble);
+    
+    document.getElementById("messages").appendChild(div);
+    
+    // Auto-scroll to bottom
+    const messagesDiv = document.getElementById("messages");
+    messagesDiv.scrollTop = messagesDiv.scrollHeight;
+}
+
+// Allow Enter key to send message
+document.addEventListener("DOMContentLoaded", function() {
+    document.getElementById("input").addEventListener("keypress", function(event) {
+        if (event.key === "Enter") {
+            event.preventDefault();
+            send();
+        }
+    });
+});
+</script>
+
+</body>
+</html>
