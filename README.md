@@ -77,6 +77,26 @@ com.ironlady.ai_assistant
 
 ---
 
+## 🎥 Demo Video
+
+Watch the full working demo here:
+
+<img width="1920" height="1080" alt="User AI Chat Bot" src="https://github.com/user-attachments/assets/5eb1adfc-83fe-46cd-8470-07e4454fbf38" />
+
+
+[▶ Click here to watch the demo](https://www.loom.com/share/4009051c7e614445ab5fbc39d0108059)
+
+---
+
+### 📌 What This Demo Shows
+
+- Application startup
+- Database connection
+- Chat API working in Postman
+- Browser chat interface working
+- Ticket creation for support
+- Program recommendation logic
+
 ## ⚙️ Setup Instructions
 
 ### 1️⃣ Clone the Repository
